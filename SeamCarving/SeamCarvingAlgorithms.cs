@@ -16,9 +16,46 @@ namespace SeamCarving
         // 2. Find minimum vertical seam using Dynamic Programming (returns column index per row, length = Height)
         public static int[] FindVerticalSeam_DP(double[,] energyMatrix)
         {
-            // Write your code here
-            throw new NotImplementedException();
-        }
+            int height = energyMatrix.GetLength(0);         //O(1)
+            int width = energyMatrix.GetLength(1);          //O(1)
+            double[,] M = new double[height, width];        //O(H * W)
+            int[,] parents = new int[height, width];        //O(H * W)
+            int[] seam = new int[height];                   //O(H)
+            int minX = 0;                                   //O(1)
+
+            for (int x = 0; x < width; x++)                         //O(W)
+                M[0, x] = energyMatrix[0, x];               //O(1)
+
+            for (int y = 1; y < height; y++)                        //O(H)
+            {
+                for (int x = 0; x < width; x++)                     //O(W), Everything in body is O(1)
+                {
+                    double top = M[y - 1, x];
+                    double topleft = x > 0 ? M[y - 1, x - 1] : double.MaxValue;
+                    double topright = x < width - 1 ? M[y - 1, x + 1] : double.MaxValue;
+                    int minPath = x;
+
+                    if (topleft <= top)
+                        minPath = x - 1;
+                    if (topright < M[y - 1, minPath])
+                        minPath = x + 1;
+
+                    M[y, x] = energyMatrix[y, x] + M[y - 1, minPath];
+                    parents[y, x] = minPath;
+
+                }
+            }                                                       //Total: O(H * W)
+
+            for (int x = 1; x < width; x++)                         // O(W) //pick start
+                if (M[height - 1, x] < M[height - 1, minX]) //O(1)
+                    minX = x;                               //O(1)
+            seam[height - 1] = minX;                        //O(1)
+
+            for (int y = height - 2; y >= 0; y--)                   // O(H) //backtrack
+                seam[y] = parents[y + 1, seam[y + 1]];      //O(1)
+
+            return seam;
+        }                                                           //Total: O(H * W)
 
         // 3. Find minimum vertical seam using DAG Shortest Path (returns column index per row, length = Height)
         public static int[] FindVerticalSeam_DAG(double[,] energyMatrix)
@@ -30,9 +67,45 @@ namespace SeamCarving
         // 4. Find minimum horizontal seam using Dynamic Programming (returns row index per column, length = Width)
         public static int[] FindHorizontalSeam_DP(double[,] energyMatrix)
         {
-            // Write your code here
-            throw new NotImplementedException();
-        }
+            int height = energyMatrix.GetLength(0);         //O(1)
+            int width = energyMatrix.GetLength(1);          //O(1)
+            double[,] M = new double[height, width];        //O(H * W)
+            int[,] parents = new int[height, width];        //O(H * W)
+            int[] seam = new int[width];                    //O(W)
+            int minY = 0;                                   //O(1)
+
+            for (int y = 0; y < height; y++)                        //O(H)
+                M[y, 0] = energyMatrix[y, 0];               //O(1)
+
+            for (int x = 1; x < width; x++)                         //O(W)
+            {
+                for (int y = 0; y < height; y++)                    //O(H), Everything in body is O(1)
+                {
+                    double left = M[y, x - 1];
+                    double upleft = y > 0 ? M[y - 1, x - 1] : double.MaxValue;
+                    double downleft = y < height - 1 ? M[y + 1, x - 1] : double.MaxValue;
+                    int minPath = y;
+
+                    if (upleft <= left)
+                        minPath = y - 1;
+                    if (downleft < M[minPath, x - 1])
+                        minPath = y + 1;
+
+                    M[y, x] = energyMatrix[y, x] + M[minPath, x - 1];
+                    parents[y, x] = minPath;
+                }
+            }                                                       //Total: O(H * W)
+
+            for (int y = 1; y < height; y++)                        // O(H) //pick start
+                if (M[y, width - 1] < M[minY, width - 1])   //O(1)
+                    minY = y;                               //O(1)
+            seam[width - 1] = minY;                         //O(1)
+
+            for (int x = width - 2; x >= 0; x--)                    // O(W) //backtrack
+                seam[x] = parents[seam[x + 1], x + 1];      //O(1)
+
+            return seam;
+        }                                                           //Total: O(H * W)
 
         // 5. Remove vertical seam and return new image of size [Height, Width - 1]
         public static RGBPixel[,] RemoveVerticalSeam(RGBPixel[,] imageMatrix, int[] seam)
@@ -54,8 +127,6 @@ namespace SeamCarving
 
             return result;                                          // O(1)
                                                                     // Total Time = O(H * W), Space = O(H * W)
-
-            // Write your code here
             // throw new NotImplementedException();
         }
 
@@ -79,9 +150,6 @@ namespace SeamCarving
 
             return result;                                          // O(1)
                                                                     // Total Time = O(W * H), Space = O(W * H)
-
-
-            // Write your code here
             //throw new NotImplementedException();
         }
     }

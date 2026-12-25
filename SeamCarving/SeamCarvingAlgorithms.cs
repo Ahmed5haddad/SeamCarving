@@ -9,8 +9,44 @@ namespace SeamCarving
         // 1. Calculate Dual-Gradient energy for each pixel in imageMatrix [Height, Width]
         public static double[,] CalculateEnergy(RGBPixel[,] imageMatrix)
         {
-            // Write your code here
-            throw new NotImplementedException();
+
+            int height = imageMatrix.GetLength(0);
+            int width = imageMatrix.GetLength(1);
+            double[,] energy = new double[height, width];
+
+            for (int y = 0; y < height; y++)
+            {
+
+                int yUp = (y == 0) ? height - 1 : y - 1;
+                int yDown = (y == height - 1) ? 0 : y + 1;
+
+                for (int x = 0; x < width; x++)
+                {
+
+                    int xLeft = (x == 0) ? width - 1 : x - 1;
+                    int xRight = (x == width - 1) ? 0 : x + 1;
+
+                    RGBPixel left = imageMatrix[y, xLeft];
+                    RGBPixel right = imageMatrix[y, xRight];
+                    RGBPixel up = imageMatrix[yUp, x];
+                    RGBPixel down = imageMatrix[yDown, x];
+
+                    int rx = right.red - left.red;
+                    int gx = right.green - left.green;
+                    int bx = right.blue - left.blue;
+
+                    int ry = down.red - up.red;
+                    int gy = down.green - up.green;
+                    int by = down.blue - up.blue;
+
+                    int dx2 = rx * rx + gx * gx + bx * bx;
+                    int dy2 = ry * ry + gy * gy + by * by;
+
+                    energy[y, x] = Math.Sqrt(dx2 + dy2);
+                }
+            }
+
+            return energy;
         }
 
         // 2. Find minimum vertical seam using Dynamic Programming (returns column index per row, length = Height)

@@ -224,5 +224,37 @@ namespace SeamCarving
                 MessageBox.Show(ex.Message);
             }
         }
+
+        private void btnCarveForward_Click(object sender, EventArgs e)
+        {
+            if (currentImage == null)
+            {
+                MessageBox.Show("Please load an image first.", "Notice", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            int targetW = (int)numTargetWidth.Value;
+
+            try
+            {
+                Stopwatch sw = Stopwatch.StartNew();
+                int currentW = ImageOperations.GetWidth(currentImage);
+                int seamsToRemoveW = Math.Max(0, currentW - targetW);
+
+                for (int i = 0; i < seamsToRemoveW; i++)
+                {
+                    int[] seam = ForwardEnergyDP.FindVerticalSeam_Forward(currentImage);
+                    currentImage = SeamCarvingAlgorithms.RemoveVerticalSeam(currentImage, seam);
+                }
+                sw.Stop();
+
+                ImageOperations.DisplayImage(currentImage, picProcessed);
+                lblStatus.Text = string.Format("Resized (Forward Energy DP) to width {0} in {1:F2} ms", targetW, sw.Elapsed.TotalMilliseconds);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error: " + ex.Message, "Execution Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
     }
 }

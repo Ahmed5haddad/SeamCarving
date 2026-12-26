@@ -30,6 +30,7 @@ namespace SeamCarving
             this.lblHeight = new System.Windows.Forms.Label();
             this.lblStatus = new System.Windows.Forms.Label();
             this.btnCarveOptimal = new System.Windows.Forms.Button();
+            this.btnCarveForward = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.picOriginal)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.picProcessed)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numTargetWidth)).BeginInit();
@@ -131,7 +132,7 @@ namespace SeamCarving
             // 
             // numTargetWidth
             // 
-            this.numTargetWidth.Location = new System.Drawing.Point(220, 430);
+            this.numTargetWidth.Location = new System.Drawing.Point(102, 429);
             this.numTargetWidth.Maximum = new decimal(new int[] {
             4000,
             0,
@@ -153,7 +154,7 @@ namespace SeamCarving
             // 
             // numTargetHeight
             // 
-            this.numTargetHeight.Location = new System.Drawing.Point(400, 430);
+            this.numTargetHeight.Location = new System.Drawing.Point(282, 429);
             this.numTargetHeight.Maximum = new decimal(new int[] {
             4000,
             0,
@@ -176,7 +177,7 @@ namespace SeamCarving
             // lblWidth
             // 
             this.lblWidth.AutoSize = true;
-            this.lblWidth.Location = new System.Drawing.Point(145, 432);
+            this.lblWidth.Location = new System.Drawing.Point(27, 431);
             this.lblWidth.Name = "lblWidth";
             this.lblWidth.Size = new System.Drawing.Size(72, 13);
             this.lblWidth.TabIndex = 11;
@@ -185,7 +186,7 @@ namespace SeamCarving
             // lblHeight
             // 
             this.lblHeight.AutoSize = true;
-            this.lblHeight.Location = new System.Drawing.Point(320, 432);
+            this.lblHeight.Location = new System.Drawing.Point(202, 431);
             this.lblHeight.Name = "lblHeight";
             this.lblHeight.Size = new System.Drawing.Size(75, 13);
             this.lblHeight.TabIndex = 12;
@@ -203,19 +204,32 @@ namespace SeamCarving
             // 
             // btnCarveOptimal
             // 
-            this.btnCarveOptimal.Location = new System.Drawing.Point(509, 429);
+            this.btnCarveOptimal.BackColor = System.Drawing.SystemColors.GradientInactiveCaption;
+            this.btnCarveOptimal.Location = new System.Drawing.Point(386, 421);
             this.btnCarveOptimal.Name = "btnCarveOptimal";
-            this.btnCarveOptimal.Size = new System.Drawing.Size(137, 21);
+            this.btnCarveOptimal.Size = new System.Drawing.Size(137, 32);
             this.btnCarveOptimal.TabIndex = 14;
             this.btnCarveOptimal.Text = "Carve (Optimal Order DP)";
-            this.btnCarveOptimal.UseVisualStyleBackColor = true;
+            this.btnCarveOptimal.UseVisualStyleBackColor = false;
             this.btnCarveOptimal.Click += new System.EventHandler(this.btnCarveOptimal_Click);
+            // 
+            // btnCarveForward
+            // 
+            this.btnCarveForward.BackColor = System.Drawing.Color.LightCoral;
+            this.btnCarveForward.Location = new System.Drawing.Point(529, 421);
+            this.btnCarveForward.Name = "btnCarveForward";
+            this.btnCarveForward.Size = new System.Drawing.Size(133, 32);
+            this.btnCarveForward.TabIndex = 15;
+            this.btnCarveForward.Text = "Carve (Forward DP)";
+            this.btnCarveForward.UseVisualStyleBackColor = false;
+            this.btnCarveForward.Click += new System.EventHandler(this.btnCarveForward_Click);
             // 
             // MainForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(884, 495);
+            this.Controls.Add(this.btnCarveForward);
             this.Controls.Add(this.btnCarveOptimal);
             this.Controls.Add(this.lblStatus);
             this.Controls.Add(this.lblHeight);
@@ -260,5 +274,6 @@ namespace SeamCarving
         private System.Windows.Forms.Label lblHeight;
         private System.Windows.Forms.Label lblStatus;
         private System.Windows.Forms.Button btnCarveOptimal;
+        private System.Windows.Forms.Button btnCarveForward;
     }
 }

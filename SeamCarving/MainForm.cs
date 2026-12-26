@@ -195,5 +195,34 @@ namespace SeamCarving
             zf.add_curve("DAG Shortest Path O(V+E)", x_seams, y_dag, Color.Red);
             zf.Show();
         }
+
+        private void btnCarveOptimal_Click(object sender, EventArgs e)
+        {
+            if (currentImage == null)
+            {
+                MessageBox.Show("No processed image to save.", "Notice", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            int kw = Math.Max(0, ImageOperations.GetWidth(currentImage) - (int)numTargetWidth.Value);
+            int kh = Math.Max(0, ImageOperations.GetHeight(currentImage) - (int)numTargetHeight.Value);
+
+            try
+            {
+                System.Diagnostics.Stopwatch sw = System.Diagnostics.Stopwatch.StartNew();
+                double cost;
+                string order;
+                currentImage = SeamOrdering.Resize(currentImage, kw, kh, out cost, out order);
+                sw.Stop();
+
+                ImageOperations.DisplayImage(currentImage, picProcessed);
+                lblStatus.Text = string.Format("Optimal: cost {0:F2}, {1:F0} ms", cost, sw.Elapsed.TotalMilliseconds);
+                MessageBox.Show(order, "Removal Order");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
+        }
     }
 }

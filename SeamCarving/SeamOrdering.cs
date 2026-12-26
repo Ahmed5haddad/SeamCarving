@@ -1,16 +1,16 @@
-using System;
+﻿using System;
 
 namespace SeamCarving
 {
-    
+
     public static class SeamOrdering
     {
         public static RGBPixel[,] Resize(RGBPixel[,] image, int kw, int kh,
                                          out double totalCost, out string order)
         {
-            double[,] cost = new double[kh + 1, kw + 1];   
-            char[,] choice = new char[kh + 1, kw + 1];     
-            RGBPixel[][,] row = new RGBPixel[kw + 1][,];   
+            double[,] cost = new double[kh + 1, kw + 1];
+            char[,] choice = new char[kh + 1, kw + 1];
+            RGBPixel[][,] row = new RGBPixel[kw + 1][,];
 
             for (int r = 0; r <= kh; r++)
             {
@@ -26,7 +26,7 @@ namespace SeamCarving
                     double fromLeft = double.PositiveInfinity;
                     int[] hSeam = null, vSeam = null;
 
-                  
+
                     if (r > 0)
                     {
                         double[,] energy = SeamCarvingAlgorithms.CalculateEnergy(row[c]);
@@ -36,7 +36,7 @@ namespace SeamCarving
                         fromTop = cost[r - 1, c] + sum;
                     }
 
-                  
+
                     if (c > 0)
                     {
                         double[,] energy = SeamCarvingAlgorithms.CalculateEnergy(row[c - 1]);
@@ -61,7 +61,7 @@ namespace SeamCarving
                 }
             }
 
-           
+
             char[] path = new char[kh + kw];
             int i = kh, j = kw;
             for (int k = path.Length - 1; k >= 0; k--)

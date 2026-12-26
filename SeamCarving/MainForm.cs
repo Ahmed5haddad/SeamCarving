@@ -14,6 +14,9 @@ namespace SeamCarving
         public MainForm()
         {
             InitializeComponent();
+            // BONUS 3: connect mouse marking
+            picProcessed.MouseDown += picProcessed_MouseDown;
+            picProcessed.MouseUp += picProcessed_MouseUp;
         }
 
         private void btnOpen_Click(object sender, EventArgs e)
@@ -26,6 +29,8 @@ namespace SeamCarving
                 currentImage = (RGBPixel[,])originalImage.Clone();
                 ImageOperations.DisplayImage(originalImage, picOriginal);
                 ImageOperations.DisplayImage(currentImage, picProcessed);
+                // BONUS 3: start with an empty mask of the current image size
+                ClearMask();
 
                 numTargetWidth.Maximum = ImageOperations.GetWidth(originalImage);
                 numTargetHeight.Maximum = ImageOperations.GetHeight(originalImage);
@@ -59,15 +64,23 @@ namespace SeamCarving
                 for (int i = 0; i < seamsToRemoveW; i++)
                 {
                     double[,] energy = SeamCarvingAlgorithms.CalculateEnergy(currentImage);
+                    // BONUS 3: add the mask to the energy
+                    ObjectMask.Apply(energy, mask);
                     int[] seam = SeamCarvingAlgorithms.FindVerticalSeam_DP(energy);
                     currentImage = SeamCarvingAlgorithms.RemoveVerticalSeam(currentImage, seam);
+                    // BONUS 3: shrink the mask with the image
+                    mask = ObjectMask.RemoveVerticalSeam(mask, seam);
                 }
 
                 for (int i = 0; i < seamsToRemoveH; i++)
                 {
                     double[,] energy = SeamCarvingAlgorithms.CalculateEnergy(currentImage);
+                    // BONUS 3: add the mask to the energy
+                    ObjectMask.Apply(energy, mask);
                     int[] seam = SeamCarvingAlgorithms.FindHorizontalSeam_DP(energy);
                     currentImage = SeamCarvingAlgorithms.RemoveHorizontalSeam(currentImage, seam);
+                    // BONUS 3: shrink the mask with the image
+                    mask = ObjectMask.RemoveHorizontalSeam(mask, seam);
                 }
                 sw.Stop();
 
@@ -103,8 +116,12 @@ namespace SeamCarving
                 for (int i = 0; i < seamsToRemoveW; i++)
                 {
                     double[,] energy = SeamCarvingAlgorithms.CalculateEnergy(currentImage);
+                    // BONUS 3: add the mask to the energy
+                    ObjectMask.Apply(energy, mask);
                     int[] seam = SeamCarvingAlgorithms.FindVerticalSeam_DAG(energy);
                     currentImage = SeamCarvingAlgorithms.RemoveVerticalSeam(currentImage, seam);
+                    // BONUS 3: shrink the mask with the image
+                    mask = ObjectMask.RemoveVerticalSeam(mask, seam);
                 }
                 sw.Stop();
 
@@ -131,6 +148,8 @@ namespace SeamCarving
             try
             {
                 double[,] energy = SeamCarvingAlgorithms.CalculateEnergy(currentImage);
+                // BONUS 3: add the mask to the energy
+                ObjectMask.Apply(energy, mask);
                 int[] seam = SeamCarvingAlgorithms.FindVerticalSeam_DP(energy);
                 RGBPixel[,] highlighted = ImageOperations.HighlightSeam(currentImage, seam, true, Color.Red);
                 ImageOperations.DisplayImage(highlighted, picProcessed);
@@ -151,6 +170,8 @@ namespace SeamCarving
             if (originalImage == null) return;
             currentImage = (RGBPixel[,])originalImage.Clone();
             ImageOperations.DisplayImage(currentImage, picProcessed);
+            // BONUS 3: start with an empty mask of the current image size
+            ClearMask();
             numTargetWidth.Value = ImageOperations.GetWidth(originalImage);
             numTargetHeight.Value = ImageOperations.GetHeight(originalImage);
             lblStatus.Text = "Image reset to original.";
@@ -270,6 +291,8 @@ namespace SeamCarving
                 sw.Stop();
 
                 ImageOperations.DisplayImage(currentImage, picProcessed);
+                // BONUS 3: start with an empty mask of the current image size
+                ClearMask();
                 lblStatus.Text = string.Format("Optimal: cost {0:F2}, {1:F0} ms", cost, sw.Elapsed.TotalMilliseconds);
                 MessageBox.Show(order, "Removal Order");
             }
@@ -303,6 +326,8 @@ namespace SeamCarving
                 sw.Stop();
 
                 ImageOperations.DisplayImage(currentImage, picProcessed);
+                // BONUS 3: start with an empty mask of the current image size
+                ClearMask();
                 lblStatus.Text = string.Format("Resized (Forward Energy DP) to width {0} in {1:F2} ms", targetW, sw.Elapsed.TotalMilliseconds);
             }
             catch (Exception ex)
@@ -310,5 +335,59 @@ namespace SeamCarving
                 MessageBox.Show("Error: " + ex.Message, "Execution Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
+
+        // ===== BONUS 3 START: mouse marking and preview (left = protect, right = erase) =====
+        private int[,] mask;      // always the same size as currentImage
+        private Point dragStart;
+
+        private void ClearMask()
+        {
+            mask = new int[ImageOperations.GetHeight(currentImage), ImageOperations.GetWidth(currentImage)];
+        }
+
+        // Mouse position in the PictureBox (Zoom mode) -> pixel position in the image
+        private Point ToImage(Point p)
+        {
+            double w = mask.GetLength(1), h = mask.GetLength(0);
+            Size box = picProcessed.ClientSize;
+            double s = Math.Min(box.Width / w, box.Height / h);
+            return new Point((int)Math.Floor((p.X - (box.Width - w * s) / 2) / s),
+                             (int)Math.Floor((p.Y - (box.Height - h * s) / 2) / s));
+        }
+
+        private void picProcessed_MouseDown(object sender, MouseEventArgs e)
+        {
+            dragStart = e.Location;
+        }
+
+        private void picProcessed_MouseUp(object sender, MouseEventArgs e)
+        {
+            if (mask == null) return;
+            if (e.Button != MouseButtons.Left && e.Button != MouseButtons.Right) return;
+
+            Point a = ToImage(dragStart), b = ToImage(e.Location);
+            int value = e.Button == MouseButtons.Left ? 1 : -1;
+            int H = mask.GetLength(0), W = mask.GetLength(1);
+
+            for (int y = Math.Max(0, Math.Min(a.Y, b.Y)); y <= Math.Min(H - 1, Math.Max(a.Y, b.Y)); y++)
+                for (int x = Math.Max(0, Math.Min(a.X, b.X)); x <= Math.Min(W - 1, Math.Max(a.X, b.X)); x++)
+                    mask[y, x] = value;
+
+            ShowMask();
+        }
+
+        // Preview only: green = protect, red = erase. currentImage is not changed.
+        private void ShowMask()
+        {
+            RGBPixel[,] view = (RGBPixel[,])currentImage.Clone();
+            for (int y = 0; y < mask.GetLength(0); y++)
+                for (int x = 0; x < mask.GetLength(1); x++)
+                {
+                    if (mask[y, x] > 0) view[y, x].green = (byte)((view[y, x].green + 255) / 2);
+                    if (mask[y, x] < 0) view[y, x].red = (byte)((view[y, x].red + 255) / 2);
+                }
+            ImageOperations.DisplayImage(view, picProcessed);
+        }
+        // ===== BONUS 3 END =====
     }
 }

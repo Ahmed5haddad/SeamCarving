@@ -150,21 +150,19 @@ namespace SeamCarving
             int width = imageMatrix.GetLength(1);                   // O(1)
             RGBPixel[,] result = new RGBPixel[height, width - 1];   // O(H * W)
 
-            for (int x = 0; x < height; x++)                        // O(H)
+            for (int y = 0; y < height; y++)                        // O(H)
             {
-                int removed = seam[x];                              // O(1) per run, O(H) total
+                int removed = seam[y];                              // O(1) per run, O(H) total
 
-                for (int y = 0; y < removed; y++)                   // O(W) per row, O(H * W) total
-                    result[x, y] = imageMatrix[x, y];               // O(1) per run, O(H * W) total
+                for (int x = 0; x < removed; x++)                   // O(W) per row, O(H * W) total
+                    result[y, x] = imageMatrix[y, x];               // O(1) per run, O(H * W) total
 
-                for (int y = removed; y < width - 1; y++)           // O(W) per row, O(H * W) total
-                    result[x, y] = imageMatrix[x, y + 1];           // O(1) per run, O(H * W) total
+                for (int x = removed; x < width - 1; x++)           // O(W) per row, O(H * W) total
+                    result[y, x] = imageMatrix[y, x + 1];           // O(1) per run, O(H * W) total
             }
 
             return result;                                          // O(1)
-                                                                    // Total Time = O(H * W), Space = O(H * W)
-            // throw new NotImplementedException();
-        }
+        }                                                            // Total Time = O(H * W), Space = O(H * W)
 
         // 6. Remove horizontal seam and return new image of size [Height - 1, Width]
         public static RGBPixel[,] RemoveHorizontalSeam(RGBPixel[,] imageMatrix, int[] seam)
@@ -173,20 +171,18 @@ namespace SeamCarving
             int width = imageMatrix.GetLength(1);                   // O(1)
             RGBPixel[,] result = new RGBPixel[height - 1, width];   // O(H * W)
 
-            for (int y = 0; y < width; y++)                         // O(W)
+            for (int x = 0; x < width; x++)                         // O(W)
             {
-                int removed = seam[y];                              // O(1) per run, O(W) total
+                int removed = seam[x];                              // O(1) per run, O(W) total
 
-                for (int x = 0; x < removed; x++)                   // O(H) per column, O(W * H) total
-                    result[x, y] = imageMatrix[x, y];               // O(1) per run, O(W * H) total
+                for (int y = 0; y < removed; y++)                   // O(H) per column, O(W * H) total
+                    result[y, x] = imageMatrix[y, x];               // O(1) per run, O(W * H) total
 
-                for (int x = removed; x < height - 1; x++)          // O(H) per column, O(W * H) total
-                    result[x, y] = imageMatrix[x + 1, y];           // O(1) per run, O(W * H) total
+                for (int y = removed; y < height - 1; y++)          // O(H) per column, O(W * H) total
+                    result[y, x] = imageMatrix[y + 1, x];           // O(1) per run, O(W * H) total
             }
 
             return result;                                          // O(1)
-                                                                    // Total Time = O(W * H), Space = O(W * H)
-            //throw new NotImplementedException();
-        }
+        }                                                            // Total Time = O(W * H), Space = O(W * H)
     }
 }

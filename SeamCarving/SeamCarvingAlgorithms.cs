@@ -96,8 +96,42 @@ namespace SeamCarving
         // 3. Find minimum vertical seam using DAG Shortest Path (returns column index per row, length = Height)
         public static int[] FindVerticalSeam_DAG(double[,] energyMatrix)
         {
-            // Write your code here
-            throw new NotImplementedException();
+            int H = energyMatrix.GetLength(0);
+            int W = energyMatrix.GetLength(1);
+            double[,] distTo = new double[H, W];
+            int[,] edgeTo = new int[H, W];
+
+            // 1. Initialize: top row costs itself, everything else is infinity
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                    distTo[y, x] = (y == 0) ? energyMatrix[0, x] : double.PositiveInfinity;
+
+            // 2. Relax edges row by row (topological order)
+            for (int y = 0; y < H - 1; y++)
+                for (int x = 0; x < W; x++)
+                    for (int nx = x - 1; nx <= x + 1; nx++)
+                    {
+                        if (nx < 0 || nx >= W) continue;
+                        double cost = distTo[y, x] + energyMatrix[y + 1, nx];
+                        if (cost < distTo[y + 1, nx])
+                        {
+                            distTo[y + 1, nx] = cost;
+                            edgeTo[y + 1, nx] = x;
+                        }
+                    }
+
+            // 3. Find the cheapest end point in the bottom row
+            int minX = 0;
+            for (int x = 1; x < W; x++)
+                if (distTo[H - 1, x] < distTo[H - 1, minX]) minX = x;
+
+            // 4. Walk back up
+            int[] seam = new int[H];
+            seam[H - 1] = minX;
+            for (int y = H - 1; y > 0; y--)
+                seam[y - 1] = edgeTo[y, seam[y]];
+
+            return seam;
         }
 
         // 4. Find minimum horizontal seam using Dynamic Programming (returns row index per column, length = Width)
